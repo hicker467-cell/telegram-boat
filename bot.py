@@ -850,8 +850,8 @@ async def group_question_timer(chat_id: int, poll_id: str, round_idx: int, wait_
 
 # Finish Group Quiz
 async def finish_group_quiz(chat_id: int, context: ContextTypes.DEFAULT_TYPE):
-    # Allow 6.0s grace period for in-flight Telegram poll_answer updates to arrive from network
-    await asyncio.sleep(6.0)
+    # Allow 15.0s grace period for in-flight Telegram poll_answer updates to drain under heavy load
+    await asyncio.sleep(15.0)
 
     session = pop_group_session(context, chat_id)
     if not session:
@@ -1955,7 +1955,14 @@ def main():
     
     while True:
         try:
-            app = ApplicationBuilder().token(BOT_TOKEN).post_init(post_init).build()
+            app = (
+                ApplicationBuilder()
+                .token(BOT_TOKEN)
+                .concurrent_updates(True)
+                .connection_pool_size(64)
+                .post_init(post_init)
+                .build()
+            )
 
             # Anti-Spam link deletion in groups (Priority group=-1)
             app.add_handler(
