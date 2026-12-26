@@ -33,7 +33,7 @@ logger = logging.getLogger(__name__)
 BASE_DIR = Path(__file__).resolve().parent
 DATABASE_FILE = BASE_DIR / "questions_db.json"
 SCORES_FILE = BASE_DIR / "scores.json"
-BOT_TOKEN = os.getenv("BOT_TOKEN", "9293701349:AAGmkCZPDO8Sxs1xDdCyEY7gz-fuV0kK5cI")
+BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
 DAILY_SCHEDULE_FILE = BASE_DIR / "daily_schedule.json"
 NIGHT_SCHEDULE_FILE = BASE_DIR / "night_schedule.json"
 FREE_DB_FILE = BASE_DIR / "free_promo_db.json"
@@ -1950,6 +1950,10 @@ def start_dummy_health_server():
         print(f"Health server info: {e}")
 
 def main():
+    if not BOT_TOKEN:
+        print("❌ ERROR: BOT_TOKEN environment variable is not set! Please set BOT_TOKEN in Render Environment.")
+        return
+
     start_dummy_health_server()
     print("🤖 Starting NMMS Group-Dedicated Quiz Bot...")
     
@@ -1995,7 +1999,7 @@ def main():
             app.add_handler(PollAnswerHandler(receive_quiz_answer))
 
             print("✅ NMMS Quiz Bot is online and listening!")
-            app.run_polling(bootstrap_retries=-1)
+            app.run_polling(bootstrap_retries=-1, allowed_updates=Update.ALL_TYPES)
         except KeyboardInterrupt:
             print("🛑 Stopping bot by user request...")
             break
